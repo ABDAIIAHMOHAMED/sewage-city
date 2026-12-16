@@ -1,12 +1,14 @@
 // <Turtle skinId stateRef headlamp ghost dead /> — the single character interface used by gameplay.
 // A future rigged GLB model can implement the same props without touching gameplay code.
-import { forwardRef, useEffect, useMemo } from 'react';
+import { forwardRef, useEffect, useMemo, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { skinById, PLAYER } from '@shared/constants.js';
 import { createTurtle } from './turtleModel.js';
 import { TurtleAnimator } from './turtleAnimator.js';
 import { getGhostMaterial } from '../shaders/materials.js';
+import { createMonkTurtle, loadTurtleModel, getTurtleBase } from './glbTurtle.js';
+import { useGame } from '../store/gameStore.js';
 
 let beamGeo = null;
 function getBeamGeometry() {
@@ -48,10 +50,29 @@ function getBeamMaterial(skin) {
   return m;
 }
 
+/** Which model to use: the detailed "Turtle Monk" GLB (once loaded) or the code-built turtle. */
+function useMonkModel() {
+  const wantMonk = useGame((s) => s.prefs.characterModel !== 'classic');
+  const quality = useGame((s) => s.quality);
+  const [ready, setReady] = useState(!!getTurtleBase());
+  useEffect(() => {
+    if (!wantMonk || ready) return;
+    let alive = true;
+    loadTurtleModel(quality === 'low' ? '/models/turtle-1k.glb' : '/models/turtle-2k.glb')
+      .then(() => alive && setReady(true))
+      .catch((err) => console.warn('[turtle] model failed to load, using the code-built turtle', err));
+    return () => {
+      alive = false;
+    };
+  }, [wantMonk, ready, quality]);
+  return wantMonk && ready;
+}
+
 export const Turtle = forwardRef(function Turtle({ skinId, stateRef, headlamp = false, headlampShadow = false, ghost = false, dead = false, beam = false }, ref) {
   const skin = skinById(skinId);
-  const rig = useMemo(() => createTurtle(skin, { cracked: dead }), [skin, dead]);
-  const animator = useMemo(() => new TurtleAnimator(rig, { walkSpeed: PLAYER.walkSpeed, runSpeed: PLAYER.runSpeed }), [rig]);
+  const monk = useMonkModel();
+  const rig = useMemo(() => (monk ? createMonkTurtle(skin) : createTurtle(skin, { cracked: dead })), [skin, dead, monk]);
+  const animator = useMemo(() => new TurtleAnimator(rig, { walkSpeed: PLAYER.walkSpeed, runSpeed: PLAYER.runSpeed, monk: !!rig.monk }), [rig]);
 
   useEffect(() => () => rig.dispose(), [rig]);
 
@@ -91,7 +112,7 @@ export const Turtle = forwardRef(function Turtle({ skinId, stateRef, headlamp = 
 
   // visible head-lamp beam in the damp air (every living turtle; no real light needed)
   useEffect(() => {
-    if (!beam || ghost || dead) return undefined;
+    if (!beam || ghost || dead || rig.monk) return undefined; // the monk has no helmet lamp to beam from
     const cone = new THREE.Mesh(getBeamGeometry(), getBeamMaterial(skin));
     cone.renderOrder = 11;
     rig.headlampAnchor.add(cone);

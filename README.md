@@ -88,3 +88,12 @@ __sewer.store.getState().game                                    // your view of
 ```
 
 Minigame gallery: open `http://localhost:5173/?mg=pipes` (any kind from `client/src/ui/minigames/index.js`).
+
+## Credits
+
+- Turtle character model: **“Turtle Monk”** by **magiccc** —
+  https://sketchfab.com/3d-models/turtle-monk-094a3cdb0879426c8e3b9301b7f39bc5 —
+  licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), based on Steven Yaffe's art.
+  Changes: rigged in code onto the game skeleton, necklace recoloured per player, textures re-encoded
+  (`client/public/models/turtle-2k.glb`, `turtle-1k.glb`; the original is kept as `turtle.glb`).
+- Everything else (city, shaders, code-built turtle, sounds, UI) is generated in code for this project.

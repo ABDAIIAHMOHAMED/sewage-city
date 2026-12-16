@@ -1804,3 +1804,18 @@ input.vertical {
     height: 110px;
   }
 }
+
+.credit {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  opacity: 0.8;
+}
+.credit a,
+.field small a {
+  color: var(--text);
+}
+.segmented.two {
+  grid-template-columns: 1fr 1fr;
+}

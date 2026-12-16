@@ -11,8 +11,12 @@ const smooth = (a, b, x) => {
 const ANIMATED = ['hips', 'spine', 'chest', 'neck', 'head', 'upperArm.L', 'foreArm.L', 'hand.L', 'upperArm.R', 'foreArm.R', 'hand.R', 'thigh.L', 'shin.L', 'foot.L', 'thigh.R', 'shin.R', 'foot.R', 'tail'];
 
 export class TurtleAnimator {
-  constructor(rig, { walkSpeed = 3.2, runSpeed = 6 } = {}) {
+  constructor(rig, { walkSpeed = 3.2, runSpeed = 6, monk = false } = {}) {
     this.rig = rig;
+    // The Turtle Monk model is modelled with bent arms holding a staff: skip the rest-pose
+    // elbow/wrist bends (they would tilt the staff) and soften the running arm bend.
+    this.armRest = monk ? 0 : 1;
+    this.armBend = monk ? 0.45 : 1;
     this.walkSpeed = walkSpeed;
     this.runSpeed = runSpeed;
     this.phase = 0;
@@ -48,12 +52,12 @@ export class TurtleAnimator {
       chest: { x: 0.01 * breath, y: 0, z: 0 },
       neck: { x: 0.06, y: 0, z: 0 },
       head: { x: -0.06 + 0.03 * Math.sin(t * 0.6), y: 0.45 * Math.sin(t * 0.23) * Math.sin(t * 0.11), z: 0.04 * Math.sin(t * 0.3) },
-      'upperArm.L': { x: 0.06 + 0.02 * breath, y: 0, z: 0.14 },
-      'foreArm.L': { x: -0.22, y: 0, z: 0 },
-      'hand.L': { x: -0.1, y: 0, z: -0.05 },
-      'upperArm.R': { x: 0.06 + 0.02 * breath, y: 0, z: -0.14 },
-      'foreArm.R': { x: -0.22, y: 0, z: 0 },
-      'hand.R': { x: -0.1, y: 0, z: 0.05 },
+      'upperArm.L': { x: (0.06 + 0.02 * breath) * this.armRest + 0.02 * breath, y: 0, z: 0.14 * this.armRest },
+      'foreArm.L': { x: -0.22 * this.armRest, y: 0, z: 0 },
+      'hand.L': { x: -0.1 * this.armRest, y: 0, z: -0.05 * this.armRest },
+      'upperArm.R': { x: (0.06 + 0.02 * breath) * this.armRest + 0.02 * breath, y: 0, z: -0.14 * this.armRest },
+      'foreArm.R': { x: -0.22 * this.armRest, y: 0, z: 0 },
+      'hand.R': { x: -0.1 * this.armRest, y: 0, z: 0.05 * this.armRest },
       'thigh.L': { x: -0.04, y: 0, z: 0.02 },
       'shin.L': { x: 0.08, y: 0, z: 0 },
       'foot.L': { x: -0.04, y: 0, z: 0 },
@@ -82,12 +86,12 @@ export class TurtleAnimator {
       chest: { x: 0.02, y: -Math.sin(p) * 0.13 * A, z: -Math.cos(p) * 0.02 },
       neck: { x: -lean * 0.55, y: 0, z: 0 },
       head: { x: -lean * 0.35 + 0.03 * Math.sin(p * 2), y: Math.sin(p) * 0.05, z: 0 },
-      'upperArm.L': { x: Math.sin(p) * armA, y: 0, z: 0.16 },
-      'foreArm.L': { x: -lerp(0.3, 1.05, run) - Math.max(0, Math.sin(p)) * 0.3, y: 0, z: 0 },
-      'hand.L': { x: -0.15, y: 0, z: -0.05 },
-      'upperArm.R': { x: Math.sin(p + Math.PI) * armA, y: 0, z: -0.16 },
-      'foreArm.R': { x: -lerp(0.3, 1.05, run) - Math.max(0, Math.sin(p + Math.PI)) * 0.3, y: 0, z: 0 },
-      'hand.R': { x: -0.15, y: 0, z: 0.05 },
+      'upperArm.L': { x: Math.sin(p) * armA, y: 0, z: 0.16 * this.armRest },
+      'foreArm.L': { x: (-lerp(0.3, 1.05, run) - Math.max(0, Math.sin(p)) * 0.3) * this.armBend, y: 0, z: 0 },
+      'hand.L': { x: -0.15 * this.armRest, y: 0, z: -0.05 * this.armRest },
+      'upperArm.R': { x: Math.sin(p + Math.PI) * armA, y: 0, z: -0.16 * this.armRest },
+      'foreArm.R': { x: (-lerp(0.3, 1.05, run) - Math.max(0, Math.sin(p + Math.PI)) * 0.3) * this.armBend, y: 0, z: 0 },
+      'hand.R': { x: -0.15 * this.armRest, y: 0, z: 0.05 * this.armRest },
       'thigh.L': { x: L.thigh, y: 0, z: 0.03 },
       'shin.L': { x: L.shin, y: 0, z: 0 },
       'foot.L': { x: L.foot, y: 0, z: 0 },

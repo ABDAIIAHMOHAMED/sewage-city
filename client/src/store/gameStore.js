@@ -37,6 +37,7 @@ export const DEFAULT_PREFS = {
   colorblind: false, // shape/letter labels on turtle icons + name tags
   captions: true, // text captions for important sounds
   reduceMotion: false,
+  characterModel: 'monk', // 'monk' = detailed Turtle Monk model, 'classic' = code-built turtle
   voice: { enabled: false, pushToTalk: true },
 };
 

@@ -6,6 +6,7 @@ import { NetPanel } from './NetPanel.jsx';
 import { enterFullscreen, requestWakeLock } from './screen.js';
 import { joinGame } from '../net/socket.js';
 import { Settings } from './Settings.jsx';
+import { MODEL_CREDIT } from '../characters/glbTurtle.js';
 
 const QUALITY_OPTIONS = [
   ['auto', 'Auto'],
@@ -98,6 +99,17 @@ export function StartScreen() {
         {joinError && <p className="hint error">{joinError}</p>}
         {inMatch && !joinError && <p className="hint">A match is running — you will watch as a spirit and play the next round.</p>}
         <p className="hint">{device === 'desktop' ? 'WASD move · Mouse look · Shift run · Space jump · E use · M map' : 'Left thumb moves · Right thumb looks · Push the stick fully to run'}</p>
+        <p className="credit">
+          Turtle model: “{MODEL_CREDIT.title}” by{' '}
+          <a href={MODEL_CREDIT.url} target="_blank" rel="noreferrer">
+            {MODEL_CREDIT.author}
+          </a>
+          ,{' '}
+          <a href={MODEL_CREDIT.licenseUrl} target="_blank" rel="noreferrer">
+            {MODEL_CREDIT.license}
+          </a>{' '}
+          (modified)
+        </p>
       </section>
 
       <aside className="panel start-net">

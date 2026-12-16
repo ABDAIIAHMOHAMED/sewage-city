@@ -7,6 +7,7 @@ import { leaveGame } from '../net/socket.js';
 import { actionHandlers, input } from '../input/input.js';
 import { enableVoice, disableVoice, voiceSupported, voiceState, setTalking } from '../net/voice.js';
 import { play } from '../audio/audio.js';
+import { MODEL_CREDIT } from '../characters/glbTurtle.js';
 
 const QUALITY_OPTIONS = [
   ['auto', 'Auto'],
@@ -88,6 +89,8 @@ export function Settings({ onClose }) {
 }
 
 function GraphicsTab() {
+  const prefs = useGame((s) => s.prefs);
+  const setPrefs = useGame((s) => s.setPrefs);
   const qualitySetting = useGame((s) => s.qualitySetting);
   const quality = useGame((s) => s.quality);
   const setQualitySetting = useGame((s) => s.setQualitySetting);
@@ -108,6 +111,30 @@ function GraphicsTab() {
           ))}
         </div>
         <small className="muted">High: soft shadows, live reflections, ambient occlusion. Low: fastest, for phones.</small>
+      </div>
+      <div className="field">
+        <span>Character model</span>
+        <div className="segmented two">
+          {[
+            ['monk', 'Turtle Monk'],
+            ['classic', 'Classic (code-built)'],
+          ].map(([id, label]) => (
+            <button key={id} className={prefs.characterModel === id ? 'active' : ''} onClick={() => setPrefs({ characterModel: id })}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <small className="muted">
+          “{MODEL_CREDIT.title}” by{' '}
+          <a href={MODEL_CREDIT.url} target="_blank" rel="noreferrer">
+            {MODEL_CREDIT.author}
+          </a>{' '}
+          ·{' '}
+          <a href={MODEL_CREDIT.licenseUrl} target="_blank" rel="noreferrer">
+            {MODEL_CREDIT.license}
+          </a>{' '}
+          · {MODEL_CREDIT.note}
+        </small>
       </div>
       <div className="row-buttons">
         {fullscreenSupported() && (
